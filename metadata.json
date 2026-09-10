@@ -1,0 +1,7 @@
+{
+  "name": "FITLIFE PRO",
+  "description": "Professional, modern, responsive full-stack fitness and nutrition platform featuring personalized workout planners, nutrition tracking, recipes, sleep tracking, e-commerce, and FitAI assistant.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
