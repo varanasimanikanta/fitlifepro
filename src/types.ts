@@ -223,13 +223,23 @@ export interface WorkoutPlanDay {
 
 export interface WorkoutPlan {
   id: string;
-  level: FitnessLevel;
-  name: string;
+  level?: FitnessLevel;
+  fitnessLevel?: FitnessLevel;
+  tier?: string;
+  goal?: string;
+  durationWeeks?: number;
+  daysPerWeek?: number;
+  totalWorkouts?: number;
+  estimatedMinutesPerSession?: number;
+  featuredImage?: string;
+  name?: string;
+  title?: string;
   description: string;
-  splitType: string;
-  weeklySchedule: WorkoutPlanDay[];
-  nutritionTips: string[];
-  recoveryProtocol: string[];
+  splitType?: string;
+  weeklySchedule?: WorkoutPlanDay[];
+  schedule?: any[];
+  nutritionTips?: string[];
+  recoveryProtocol?: string[];
   exercises?: {
     exerciseId: string;
     exerciseName?: string;
@@ -353,6 +363,7 @@ export interface AchievementBadge {
 export interface Product {
   id: string;
   name: string;
+  brand?: string;
   category:
     | 'Protein foods'
     | 'Healthy snacks'
@@ -365,15 +376,31 @@ export interface Product {
     | 'Gym equipment'
     | 'Shakers'
     | 'Water bottles'
-    | 'Workout clothing';
+    | 'Workout clothing'
+    | 'Apparel'
+    | 'Protein'
+    | 'Creatine'
+    | 'Pre-Workout'
+    | 'Vitamins'
+    | 'Nuts & Seeds'
+    | string;
   price: number;
+  originalPrice?: number;
   rating: number;
-  reviewsCount: number;
-  image: string;
+  reviewsCount?: number;
+  reviewCount?: number;
+  image?: string;
+  imageUrl?: string;
   description: string;
+  shortSpecs?: string | string[];
   nutritionHighlight?: string;
-  suitableGoals: FitnessGoal[];
+  weightOrSize?: string;
+  flavorOrColor?: string;
+  isBestseller?: boolean;
+  isFeatured?: boolean;
+  suitableGoals?: FitnessGoal[];
   inStock: boolean;
+  stockCount?: number;
 }
 
 export interface CartItem {
@@ -382,16 +409,19 @@ export interface CartItem {
 }
 
 export interface DeliveryLocation {
-  latitude: number;
-  longitude: number;
-  formattedAddress: string;
-  street: string;
+  latitude?: number;
+  longitude?: number;
+  lat?: number;
+  lng?: number;
+  formattedAddress?: string;
+  address?: string;
+  street?: string;
   aptSuite?: string;
-  city: string;
-  state: string;
-  zip: string;
-  recipientName: string;
-  phone: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  recipientName?: string;
+  phone?: string;
   instructions?: string;
 }
 
@@ -405,12 +435,17 @@ export interface TrackingCheckpoint {
 }
 
 export interface OrderTracking {
-  trackingNumber: string;
-  carrier: string;
-  estimatedDeliveryTime: string;
-  currentStage: 'Order Confirmed' | 'Hub Dispatched' | 'Out for Delivery' | 'Delivered';
-  stageProgressPercent: number;
-  driver: {
+  trackingNumber?: string;
+  carrier?: string;
+  estimatedDeliveryTime?: string;
+  orderId?: string;
+  status?: string;
+  driverName?: string;
+  driverPhone?: string;
+  driverVehicle?: string;
+  currentStage?: 'Order Confirmed' | 'Hub Dispatched' | 'Out for Delivery' | 'Delivered';
+  stageProgressPercent?: number;
+  driver?: {
     name: string;
     vehicle: string;
     phone: string;
@@ -422,7 +457,7 @@ export interface OrderTracking {
     lat: number;
     lng: number;
   };
-  warehouseCoordinates: {
+  warehouseCoordinates?: {
     lat: number;
     lng: number;
     name: string;
@@ -430,14 +465,16 @@ export interface OrderTracking {
   destinationCoordinates: {
     lat: number;
     lng: number;
-    address: string;
+    address?: string;
   };
   speedMph: number;
-  estimatedMinutesAway: number;
-  checkpoints: TrackingCheckpoint[];
+  estimatedMinutesAway?: number;
+  estimatedArrivalMin?: number;
+  lastUpdated?: string;
+  checkpoints?: TrackingCheckpoint[];
 }
 
-export type PaymentMethodType = 'card' | 'upi' | 'wallet' | 'cod';
+export type PaymentMethodType = 'card' | 'upi' | 'wallet' | 'cod' | 'Card' | 'UPI' | 'Wallet' | 'COD';
 
 export interface Order {
   id: string;

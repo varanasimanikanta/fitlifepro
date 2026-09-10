@@ -8,7 +8,7 @@ import { askFitAI } from './server/ai.ts';
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.NODE_ENV === 'production' && process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json());
 
@@ -880,6 +880,9 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
+    app.all('/api/*', (req, res) => {
+      res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+    });
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
