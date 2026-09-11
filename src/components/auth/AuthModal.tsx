@@ -15,6 +15,7 @@ import {
   AlertCircle,
   KeyRound,
   Smartphone,
+  LogIn,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 
@@ -22,6 +23,7 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: 'phone' | 'email';
+  initialMode?: 'signin' | 'signup';
 }
 
 const COUNTRY_CODES = [
@@ -35,10 +37,15 @@ const COUNTRY_CODES = [
   { code: '+65', country: 'SG', flag: '🇸🇬' },
 ];
 
-export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTab = 'phone' }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({
+  isOpen,
+  onClose,
+  initialTab = 'phone',
+  initialMode = 'signin',
+}) => {
   const { login, register, sendOtp } = useAuth();
 
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [activeTab, setActiveTab] = useState<'phone' | 'email'>(initialTab);
   const [phoneLoginType, setPhoneLoginType] = useState<'otp' | 'password'>('otp');
   const [emailLoginType, setEmailLoginType] = useState<'password' | 'otp'>('password');
@@ -63,17 +70,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Sync initialTab
+  // Sync initialTab and initialMode
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
+      if (initialMode) setMode(initialMode);
       setErrorMessage('');
       setSuccessMessage('');
       setIsOtpSent(false);
       setPreviewOtp(null);
       setOtpMessage(null);
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, initialMode]);
 
   // Cooldown countdown timer
   useEffect(() => {
@@ -263,7 +271,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
               : 'Start your personal nutrition and fitness telemetry'}
           </p>
 
-          {/* Mode Switcher Tabs (Sign In / Register) */}
+          {/* Mode Switcher Tabs (Log In vs Sign In / Register) */}
           <div className="flex items-center gap-1 mt-4 p-1 bg-neutral-900 border border-neutral-800 rounded-xl">
             <button
               type="button"
@@ -271,13 +279,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                 setMode('signin');
                 setErrorMessage('');
               }}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 mode === 'signin'
-                  ? 'bg-neutral-800 text-white shadow-sm'
+                  ? 'bg-emerald-500 text-black shadow-sm'
                   : 'text-neutral-400 hover:text-neutral-200'
               }`}
             >
-              Sign In
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Log In</span>
             </button>
             <button
               type="button"
@@ -285,13 +294,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                 setMode('signup');
                 setErrorMessage('');
               }}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 mode === 'signup'
-                  ? 'bg-neutral-800 text-white shadow-sm'
+                  ? 'bg-emerald-500 text-black shadow-sm'
                   : 'text-neutral-400 hover:text-neutral-200'
               }`}
             >
-              Create Account
+              <UserIcon className="w-3.5 h-3.5" />
+              <span>Sign In / Register</span>
             </button>
           </div>
         </div>
@@ -752,7 +762,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   </>
                 ) : (
                   <>
-                    <span>Register & Launch Dashboard</span>
+                    <span>Sign In & Create Profile</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
@@ -760,9 +770,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
             </form>
           )}
 
-          {/* Footer note */}
-          <div className="mt-4 pt-3 border-t border-neutral-800/60 text-center text-[11px] text-neutral-500">
-            Protected by FITLIFE biometric encryption & telemetry standards.
+          {/* Switch Prompt */}
+          <div className="mt-4 pt-3 border-t border-neutral-800/60 text-center text-xs text-neutral-400 flex items-center justify-center gap-1.5">
+            {mode === 'signin' ? (
+              <>
+                <span>New to FITLIFE PRO?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setErrorMessage('');
+                  }}
+                  className="font-bold text-emerald-400 hover:underline"
+                >
+                  Sign In / Register here
+                </button>
+              </>
+            ) : (
+              <>
+                <span>Already registered?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setErrorMessage('');
+                  }}
+                  className="font-bold text-emerald-400 hover:underline"
+                >
+                  Log In here
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

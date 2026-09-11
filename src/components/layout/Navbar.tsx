@@ -3,11 +3,13 @@ import {
   Search,
   Bell,
   ShoppingBag,
+  Package,
   ShieldCheck,
   User as UserIcon,
   Flame,
   Menu,
   Sparkles,
+  Carrot,
   Palette,
   LogIn,
   LogOut,
@@ -28,7 +30,7 @@ interface NavbarProps {
   onOpenSidebar?: () => void;
   onSelectView: (view: string) => void;
   currentView?: string;
-  onOpenAuthModal?: () => void;
+  onOpenAuthModal?: (initialMode?: 'signin' | 'signup') => void;
   onOpenThemeModal?: () => void;
 }
 
@@ -42,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSidebar,
   onSelectView,
   currentView = 'dashboard',
-  onOpenAuthModal = () => {},
+  onOpenAuthModal = (_mode?: 'signin' | 'signup') => {},
   onOpenThemeModal = () => {},
 }) => {
   const { user, profile, logout, isAuthenticated } = useAuth();
@@ -124,6 +126,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Search className="w-4 h-4" />
           </button>
 
+          {/* Fresh Market Quick Launcher */}
+          <button
+            onClick={() => onSelectView('fresh-market')}
+            className={`hidden lg:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+              currentView === 'fresh-market'
+                ? 'bg-emerald-500 text-black border-emerald-400 shadow-md shadow-emerald-500/20'
+                : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800'
+            }`}
+          >
+            <Carrot className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Fresh Market</span>
+          </button>
+
           {/* FitAI Quick Launcher */}
           <button
             onClick={() => onSelectView('ai')}
@@ -162,6 +177,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             {unreadNotifications > 0 && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-neutral-950 animate-pulse" />
             )}
+          </button>
+
+          {/* My Orders Quick Launcher */}
+          <button
+            onClick={() => onSelectView('orders')}
+            className={`hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+              currentView === 'orders'
+                ? 'bg-emerald-500 text-black border-emerald-400 shadow-md shadow-emerald-500/20'
+                : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800'
+            }`}
+            title="My Orders & Live Delivery Tracking"
+          >
+            <Package className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden md:inline">My Orders</span>
           </button>
 
           {/* Store Cart Trigger */}
@@ -231,12 +260,50 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button
                         onClick={() => {
                           setIsUserMenuOpen(false);
-                          onOpenAuthModal();
+                          onSelectView('orders');
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-emerald-300 hover:bg-emerald-950/40 flex items-center justify-between transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Package className="w-4 h-4 text-emerald-400" />
+                          <span>My Orders & Purchases</span>
+                        </div>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
+                          Track
+                        </span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          onSelectView('profile');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs font-medium text-neutral-200 hover:bg-neutral-800/80 flex items-center gap-2.5 transition-colors"
+                      >
+                        <UserIcon className="w-3.5 h-3.5 text-neutral-400" />
+                        <span>Athlete Profile & Biometrics</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          if (onOpenAuthModal) onOpenAuthModal('signin');
                         }}
                         className="w-full px-4 py-2 text-left text-xs font-medium text-neutral-200 hover:bg-neutral-800/80 flex items-center gap-2.5 transition-colors"
                       >
                         <LogIn className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Switch Account (Phone / Email)</span>
+                        <span>Log In (Switch Member)</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          if (onOpenAuthModal) onOpenAuthModal('signup');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs font-medium text-neutral-200 hover:bg-neutral-800/80 flex items-center gap-2.5 transition-colors"
+                      >
+                        <UserIcon className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Sign In (Register New Member)</span>
                       </button>
 
                       <button
@@ -248,17 +315,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       >
                         <Palette className="w-3.5 h-3.5 text-cyan-400" />
                         <span>Change Theme ({currentThemeOption.name})</span>
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          onSelectView('progress');
-                        }}
-                        className="w-full px-4 py-2 text-left text-xs font-medium text-neutral-200 hover:bg-neutral-800/80 flex items-center gap-2.5 transition-colors"
-                      >
-                        <UserIcon className="w-3.5 h-3.5 text-neutral-400" />
-                        <span>Profile & Biometrics</span>
                       </button>
                     </div>
 
@@ -279,6 +335,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
+              {/* Log In & Sign In Shortcut Buttons in Header */}
+              <button
+                onClick={() => onOpenAuthModal && onOpenAuthModal('signin')}
+                title="Log In / Switch Account"
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-200 hover:text-white rounded-xl text-xs font-semibold transition-all shadow-xs touch-manipulation"
+              >
+                <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Log In</span>
+              </button>
+
+              <button
+                onClick={() => onOpenAuthModal && onOpenAuthModal('signup')}
+                title="Sign In as New User"
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-200 hover:text-white rounded-xl text-xs font-semibold transition-all shadow-xs touch-manipulation"
+              >
+                <UserIcon className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Sign In</span>
+              </button>
+
               {/* Direct One-Click Sign Out Button in Header */}
               <button
                 onClick={() => {
@@ -292,21 +367,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
           ) : (
-            /* Logged Out State: Prominent Log In & Sign Up Options */
+            /* Logged Out State: Prominent Log In & Sign In Options */
             <div className="flex items-center gap-2">
               <button
-                onClick={onOpenAuthModal}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20 touch-manipulation"
+                onClick={() => onOpenAuthModal && onOpenAuthModal('signin')}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20 touch-manipulation"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Log In</span>
               </button>
 
               <button
-                onClick={onOpenAuthModal}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-300 hover:text-white font-semibold text-xs rounded-xl transition-all touch-manipulation"
+                onClick={() => onOpenAuthModal && onOpenAuthModal('signup')}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-200 hover:text-white font-bold text-xs rounded-xl transition-all touch-manipulation shadow-xs"
               >
-                <span>Sign Up</span>
+                <UserIcon className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Sign In</span>
               </button>
             </div>
           )}

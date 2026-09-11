@@ -16,6 +16,8 @@ import {
   Target,
   ShieldCheck,
   BarChart3,
+  Carrot,
+  ShoppingBag,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -600,6 +602,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectView, onOp
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Fresh Market & Grocery Banner */}
+          <div className="bg-gradient-to-r from-neutral-900 via-neutral-900 to-emerald-950/40 border border-emerald-500/30 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <Carrot className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-white">Fresh Market & Whole Foods</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                    45-min Delivery
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Order organic bananas, apples, berries, almonds, walnuts, fresh veggies & prime lean chicken/salmon.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => navigate('fresh-market')}
+              className="w-full sm:w-auto px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all shrink-0 shadow-md shadow-emerald-500/20 active:scale-95"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>Shop Fresh Foods</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </div>

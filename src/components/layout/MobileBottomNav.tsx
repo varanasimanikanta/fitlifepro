@@ -4,6 +4,7 @@ import {
   Dumbbell,
   Apple,
   Sparkles,
+  Package,
   Grid,
 } from 'lucide-react';
 
@@ -22,6 +23,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'workouts', label: 'Workouts', icon: Dumbbell },
     { id: 'foods', label: 'Nutrition', icon: Apple },
+    { id: 'orders', label: 'Orders', icon: Package },
     { id: 'ai', label: 'FitAI', icon: Sparkles },
   ];
 

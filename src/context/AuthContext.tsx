@@ -33,20 +33,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchCurrentUser = async () => {
     try {
       setIsLoading(true);
+      const currentToken = getAuthToken();
+      if (!currentToken) {
+        // No session token -> user must sign in when opening the app
+        setUser(null);
+        setProfile(null);
+        return;
+      }
       const data = await api.getMe();
       setUser(data.user);
       setProfile(data.profile);
     } catch (err) {
-      console.warn('Could not restore auth session, falling back to demo login:', err);
-      try {
-        const demo = await api.demoLogin('user');
-        setUser(demo.user);
-        setProfile(demo.profile);
-        setAuthToken(demo.token);
-        setTokenState(demo.token);
-      } catch (e) {
-        console.error('Demo login fallback failed:', e);
-      }
+      console.warn('Could not restore auth session:', err);
+      clearAuthToken();
+      setTokenState(null);
+      setUser(null);
+      setProfile(null);
     } finally {
       setIsLoading(false);
     }

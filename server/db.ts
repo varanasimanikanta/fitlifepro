@@ -22,6 +22,7 @@ import {
   DietPreference,
 } from '../src/types.ts';
 import { COMPREHENSIVE_WORKOUT_PLANS } from './seeds/workoutPlans.ts';
+import { COMPREHENSIVE_PRODUCTS } from './seeds/products.ts';
 
 const DB_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DB_DIR, 'fitlife_db.json');
@@ -1975,6 +1976,16 @@ class DatabaseService {
           }
         }
 
+        // Merge missing seed products (including fresh fruits, dry fruits, vegetables, meat)
+        if (!parsed.products) parsed.products = [];
+        const existingProdIds = new Set(parsed.products.map(p => p.id));
+        for (const product of COMPREHENSIVE_PRODUCTS) {
+          if (!existingProdIds.has(product.id)) {
+            parsed.products.push(product);
+            updated = true;
+          }
+        }
+
         if (updated) {
           fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
         }
@@ -2201,16 +2212,168 @@ class DatabaseService {
 
     const initialOrders: Order[] = [
       {
-        id: 'ord_1001',
+        id: 'ord_proc_9941',
         userId: DEMO_USER_ID,
-        date: '2026-09-01',
-        items: [
-          { product: INITIAL_PRODUCTS[0], quantity: 1 },
-          { product: INITIAL_PRODUCTS[4], quantity: 1 }
-        ],
-        totalAmount: 89.98,
+        date: '2026-09-10',
+        status: 'Processing',
+        paymentMethod: 'Apple Pay',
+        totalAmount: 29.43,
         shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
-        status: 'Delivered'
+        deliveryLocation: {
+          address: '742 Evergreen Terrace, Suite 4B, Springfield',
+          lat: 37.7749,
+          lng: -122.4194,
+          instructions: 'Please place in insulated grocery box by front door'
+        },
+        tracking: {
+          orderId: 'ord_proc_9941',
+          status: 'Processing',
+          trackingNumber: 'FLT-FM-9941',
+          carrier: 'FitLife Farm Cold-Chain Logistics',
+          driverName: 'Elena Rostova (Fresh Lead)',
+          driverVehicle: 'Refrigerated EV Sprinter (CA-771-GR)',
+          driverPhone: '+1 (555) 321-7788',
+          currentCoordinates: { lat: 37.765, lng: -122.428 },
+          destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+          estimatedArrivalMin: 35,
+          lastUpdated: '12 mins ago'
+        },
+        items: [
+          {
+            product: {
+              id: 'prod_fresh_organic_bananas',
+              name: 'Organic Cavendish Bananas (1 kg Hand)',
+              category: 'Fruits',
+              brand: 'FitLife Farm Organics',
+              price: 2.99,
+              imageUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=80',
+              weightOrSize: '1 kg Hand',
+              inStock: true,
+              description: 'Organic Cavendish bananas rich in potassium and clean carbs.',
+              nutritionHighlight: '89 kcal • 23g Clean Carbs • 358mg Potassium'
+            },
+            quantity: 2
+          },
+          {
+            product: {
+              id: 'prod_fresh_baby_spinach',
+              name: 'Tender Baby Spinach (300g Washed Clamshell)',
+              category: 'Vegetables',
+              brand: 'FitLife Farm Organics',
+              price: 3.49,
+              imageUrl: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=80',
+              weightOrSize: '300 g Clamshell',
+              inStock: true,
+              description: 'Tender organic spinach leaves rich in dietary nitrates and iron.',
+              nutritionHighlight: '23 kcal • 2.9g Protein • 3.6g Carbs'
+            },
+            quantity: 2
+          },
+          {
+            product: {
+              id: 'prod_fresh_honeycrisp_apples',
+              name: 'Crisp Honeycrisp Orchard Apples (1 kg)',
+              category: 'Fruits',
+              brand: 'FitLife Farm Organics',
+              price: 4.49,
+              imageUrl: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80',
+              weightOrSize: '1 kg Box',
+              inStock: true,
+              description: 'Extra-crisp Honeycrisp apples with natural sweetness and fiber.',
+              nutritionHighlight: '52 kcal • 14g Carbs • 2.4g Fiber'
+            },
+            quantity: 1
+          },
+          {
+            product: {
+              id: 'prod_fresh_chicken_breast',
+              name: 'Boneless Skinless Chicken Breast (1 kg Pack)',
+              category: 'Meat & Poultry',
+              brand: 'FitLife Farm Organics',
+              price: 9.99,
+              imageUrl: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80',
+              weightOrSize: '1 kg Pack',
+              inStock: true,
+              description: 'Air-chilled, pasture-raised lean chicken breast.',
+              nutritionHighlight: '120 kcal • 31g Protein • 0g Carbs • 1.2g Fat'
+            },
+            quantity: 1
+          }
+        ]
+      },
+      {
+        id: 'ord_ship_8820',
+        userId: DEMO_USER_ID,
+        date: '2026-09-08',
+        status: 'Shipped',
+        paymentMethod: 'Card',
+        totalAmount: 114.96,
+        shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+        deliveryLocation: {
+          address: '742 Evergreen Terrace, Suite 4B, Springfield',
+          lat: 37.7749,
+          lng: -122.4194
+        },
+        tracking: {
+          orderId: 'ord_ship_8820',
+          status: 'Shipped',
+          trackingNumber: 'FLT-EX-8820',
+          carrier: 'FitLife Express Logistics',
+          driverName: 'Marcus Vance (Senior Courier)',
+          driverVehicle: 'White Clean-Fleet EV Van (CA-992-FL)',
+          driverPhone: '+1 (555) 891-2345',
+          currentCoordinates: { lat: 37.768, lng: -122.424 },
+          destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+          estimatedArrivalMin: 18,
+          speedMph: 26,
+          lastUpdated: '4 mins ago'
+        },
+        items: [
+          {
+            product: INITIAL_PRODUCTS[0],
+            quantity: 1
+          },
+          {
+            product: INITIAL_PRODUCTS[1],
+            quantity: 1
+          }
+        ]
+      },
+      {
+        id: 'ord_deliv_7714',
+        userId: DEMO_USER_ID,
+        date: '2026-09-03',
+        status: 'Delivered',
+        paymentMethod: 'Card',
+        totalAmount: 43.45,
+        shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+        deliveryLocation: {
+          address: '742 Evergreen Terrace, Suite 4B, Springfield',
+          lat: 37.7749,
+          lng: -122.4194
+        },
+        tracking: {
+          orderId: 'ord_deliv_7714',
+          status: 'Delivered',
+          trackingNumber: 'FLT-FM-7714',
+          carrier: 'FitLife Fresh Logistics',
+          driverName: 'Sanjay Patel',
+          driverVehicle: 'Eco-Van 12',
+          currentCoordinates: { lat: 37.7749, lng: -122.4194 },
+          destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+          estimatedArrivalMin: 0,
+          lastUpdated: 'Delivered on Sep 03, 11:20 AM'
+        },
+        items: [
+          {
+            product: INITIAL_PRODUCTS[2] || INITIAL_PRODUCTS[0],
+            quantity: 1
+          },
+          {
+            product: INITIAL_PRODUCTS[4] || INITIAL_PRODUCTS[1],
+            quantity: 1
+          }
+        ]
       }
     ];
 

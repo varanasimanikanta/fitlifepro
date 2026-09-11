@@ -8,6 +8,7 @@ import { GlobalSearchModal } from './components/common/GlobalSearchModal.tsx';
 import { OnboardingModal } from './views/OnboardingModal.tsx';
 import { AuthModal } from './components/auth/AuthModal.tsx';
 import { ThemeSelectorModal } from './components/common/ThemeSelectorModal.tsx';
+import { LoginGate } from './components/auth/LoginGate.tsx';
 
 // Single User Athlete Views
 import { DashboardView } from './views/DashboardView.tsx';
@@ -20,16 +21,24 @@ import { ScheduleView } from './views/ScheduleView.tsx';
 import { ProgressView } from './views/ProgressView.tsx';
 import { CalculatorsView } from './views/CalculatorsView.tsx';
 import { StoreView } from './views/StoreView.tsx';
+import { FreshMarketView } from './views/FreshMarketView.tsx';
 import { FitAIView } from './views/FitAIView.tsx';
+import { ProfileView } from './views/ProfileView.tsx';
 
 const AppContent: React.FC = () => {
-  const { profile, loading } = useAuth();
+  const { user, profile, loading, isAuthenticated } = useAuth();
   const [currentView, setCurrentView] = useState<string>('dashboard');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+
+  const handleOpenAuthModal = (mode?: 'signin' | 'signup') => {
+    if (mode) setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  };
 
   // Global hotkey for search (Ctrl+K or Cmd+K)
   useEffect(() => {
@@ -71,6 +80,11 @@ const AppContent: React.FC = () => {
     );
   }
 
+  // Mandatory Login Gate when opening the website
+  if (!isAuthenticated || !user) {
+    return <LoginGate onSuccess={() => setCurrentView('dashboard')} />;
+  }
+
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-emerald-500 selection:text-black">
       {/* Top Sticky Navbar */}
@@ -80,7 +94,7 @@ const AppContent: React.FC = () => {
         onOpenOnboarding={() => setIsOnboardingOpen(true)}
         onSelectView={setCurrentView}
         currentView={currentView}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenAuthModal={handleOpenAuthModal}
         onOpenThemeModal={() => setIsThemeModalOpen(true)}
       />
 
@@ -93,7 +107,7 @@ const AppContent: React.FC = () => {
           isOpenMobile={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
           onOpenOnboarding={() => setIsOnboardingOpen(true)}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onOpenAuthModal={handleOpenAuthModal}
           onOpenThemeModal={() => setIsThemeModalOpen(true)}
         />
 
@@ -111,7 +125,27 @@ const AppContent: React.FC = () => {
           {currentView === 'store' && (
             <StoreView onOpenAuthModal={() => setIsAuthModalOpen(true)} />
           )}
+          {currentView === 'fresh-market' && (
+            <FreshMarketView
+              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onNavigateToStore={() => setCurrentView('store')}
+            />
+          )}
           {currentView === 'ai' && <FitAIView />}
+          {currentView === 'profile' && (
+            <ProfileView
+              initialTab="profile"
+              onNavigateToFreshMarket={() => setCurrentView('fresh-market')}
+              onNavigateToStore={() => setCurrentView('store')}
+            />
+          )}
+          {currentView === 'orders' && (
+            <ProfileView
+              initialTab="orders"
+              onNavigateToFreshMarket={() => setCurrentView('fresh-market')}
+              onNavigateToStore={() => setCurrentView('store')}
+            />
+          )}
           {currentView === 'admin' && <DashboardView onNavigate={setCurrentView} />}
         </main>
       </div>
@@ -140,6 +174,7 @@ const AppContent: React.FC = () => {
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authModalMode}
       />
 
       {/* Visual Theme Selector Modal */}

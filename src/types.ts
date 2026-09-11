@@ -389,7 +389,7 @@ export interface Product {
     | string;
   price: number;
   originalPrice?: number;
-  rating: number;
+  rating?: number;
   reviewsCount?: number;
   reviewCount?: number;
   image?: string;
@@ -404,6 +404,14 @@ export interface Product {
   suitableGoals?: FitnessGoal[];
   inStock: boolean;
   stockCount?: number;
+  organic?: boolean;
+  nutrition?: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber?: number;
+  };
 }
 
 export interface CartItem {
@@ -470,14 +478,25 @@ export interface OrderTracking {
     lng: number;
     address?: string;
   };
-  speedMph: number;
+  speedMph?: number;
   estimatedMinutesAway?: number;
   estimatedArrivalMin?: number;
   lastUpdated?: string;
   checkpoints?: TrackingCheckpoint[];
 }
 
-export type PaymentMethodType = 'card' | 'upi' | 'wallet' | 'cod' | 'Card' | 'UPI' | 'Wallet' | 'COD';
+export type PaymentMethodType =
+  | 'card'
+  | 'upi'
+  | 'wallet'
+  | 'cod'
+  | 'Card'
+  | 'UPI'
+  | 'Wallet'
+  | 'COD'
+  | 'Apple Pay'
+  | 'Google Pay'
+  | string;
 
 export interface Order {
   id: string;

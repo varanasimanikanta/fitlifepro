@@ -91,6 +91,454 @@ export function calcAgeFromDob(dob: string): number {
   return Math.max(16, age);
 }
 
+export const INITIAL_SAMPLE_ORDERS: Order[] = [
+  {
+    id: 'ord_proc_9941',
+    userId: DEMO_USER_ID,
+    date: '2026-09-10',
+    status: 'Processing',
+    paymentMethod: 'Apple Pay',
+    totalAmount: 29.43,
+    shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+    deliveryLocation: {
+      address: '742 Evergreen Terrace, Suite 4B, Springfield',
+      lat: 37.7749,
+      lng: -122.4194,
+      instructions: 'Please place in insulated grocery box by front door',
+    },
+    tracking: {
+      orderId: 'ord_proc_9941',
+      status: 'Processing',
+      trackingNumber: 'FLT-FM-9941',
+      carrier: 'FitLife Farm Cold-Chain Logistics',
+      driverName: 'Elena Rostova (Fresh Lead)',
+      driverVehicle: 'Refrigerated EV Sprinter (CA-771-GR)',
+      driverPhone: '+1 (555) 321-7788',
+      currentCoordinates: { lat: 37.765, lng: -122.428 },
+      destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+      estimatedArrivalMin: 35,
+      lastUpdated: '12 mins ago',
+      checkpoints: [
+        {
+          id: 'cp_1',
+          title: 'Order Confirmed & Payment Verified',
+          description: 'Payment authorized via Apple Pay. Cold-chain ticket generated.',
+          timestamp: 'Today, 10:14 AM',
+          completed: true,
+        },
+        {
+          id: 'cp_2',
+          title: 'Cold-Chain Packing & Quality Inspection',
+          description: 'Hand-picked organic produce, meats, and dairy packed in thermal insulation with dry ice.',
+          timestamp: 'Today, 10:28 AM',
+          completed: true,
+          current: true,
+        },
+        {
+          id: 'cp_3',
+          title: 'Dispatch to Refrigerated EV Delivery',
+          description: 'Loaded into temperature-monitored climate delivery vehicle.',
+          timestamp: 'Estimated 10:45 AM',
+          completed: false,
+        },
+        {
+          id: 'cp_4',
+          title: 'Delivered to Doorstep',
+          description: 'Cooler drop-off with photo confirmation.',
+          timestamp: 'Estimated 11:15 AM',
+          completed: false,
+        },
+      ],
+    },
+    items: [
+      {
+        product: {
+          id: 'prod_fresh_organic_bananas',
+          name: 'Organic Cavendish Bananas (1 kg Hand)',
+          category: 'Fruits',
+          brand: 'FitLife Farm Organics',
+          price: 2.99,
+          imageUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '1 kg Hand',
+          inStock: true,
+          description: 'Organic Cavendish bananas rich in potassium and clean carbs.',
+          nutritionHighlight: '89 kcal • 23g Clean Carbs • 358mg Potassium',
+        },
+        quantity: 2,
+      },
+      {
+        product: {
+          id: 'prod_fresh_baby_spinach',
+          name: 'Tender Baby Spinach (300g Washed Clamshell)',
+          category: 'Vegetables',
+          brand: 'FitLife Farm Organics',
+          price: 3.49,
+          imageUrl: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '300 g Clamshell',
+          inStock: true,
+          description: 'Tender organic spinach leaves rich in dietary nitrates and iron.',
+          nutritionHighlight: '23 kcal • 2.9g Protein • 3.6g Carbs',
+        },
+        quantity: 2,
+      },
+      {
+        product: {
+          id: 'prod_fresh_honeycrisp_apples',
+          name: 'Crisp Honeycrisp Orchard Apples (1 kg)',
+          category: 'Fruits',
+          brand: 'FitLife Farm Organics',
+          price: 4.49,
+          imageUrl: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '1 kg Box',
+          inStock: true,
+          description: 'Extra-crisp Honeycrisp apples with natural sweetness and fiber.',
+          nutritionHighlight: '52 kcal • 14g Carbs • 2.4g Fiber',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_fresh_chicken_breast',
+          name: 'Boneless Skinless Chicken Breast (1 kg Pack)',
+          category: 'Meat & Poultry',
+          brand: 'FitLife Farm Organics',
+          price: 9.99,
+          imageUrl: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '1 kg Pack',
+          inStock: true,
+          description: 'Air-chilled, pasture-raised lean chicken breast.',
+          nutritionHighlight: '120 kcal • 31g Protein • 0g Carbs • 1.2g Fat',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_fresh_wild_blueberries',
+          name: 'Fresh Wild Mountain Blueberries (250g)',
+          category: 'Fruits',
+          brand: 'FitLife Farm Organics',
+          price: 4.99,
+          imageUrl: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '250 g Punnet',
+          inStock: true,
+          description: 'Anthocyanin-dense antioxidant mountain berries.',
+          nutritionHighlight: '57 kcal • 14g Carbs • High Anthocyanins',
+        },
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: 'ord_ship_8820',
+    userId: DEMO_USER_ID,
+    date: '2026-09-08',
+    status: 'Shipped',
+    paymentMethod: 'Card',
+    totalAmount: 114.96,
+    shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+    deliveryLocation: {
+      address: '742 Evergreen Terrace, Suite 4B, Springfield',
+      lat: 37.7749,
+      lng: -122.4194,
+    },
+    tracking: {
+      orderId: 'ord_ship_8820',
+      status: 'Shipped',
+      trackingNumber: 'FLT-EX-8820',
+      carrier: 'FitLife Express Logistics',
+      driverName: 'Marcus Vance (Senior Courier)',
+      driverVehicle: 'White Clean-Fleet EV Van (CA-992-FL)',
+      driverPhone: '+1 (555) 891-2345',
+      currentCoordinates: { lat: 37.768, lng: -122.424 },
+      destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+      estimatedArrivalMin: 18,
+      speedMph: 26,
+      lastUpdated: '4 mins ago',
+      checkpoints: [
+        {
+          id: 'cp_s1',
+          title: 'Order Packed & Barcode Tagged',
+          description: 'FitLife Fulfillment Center, Bay Area Hub.',
+          timestamp: 'Sep 08, 08:30 AM',
+          completed: true,
+        },
+        {
+          id: 'cp_s2',
+          title: 'Arrived at Local Sort Facility',
+          description: 'Package scanned into city distribution network.',
+          timestamp: 'Sep 08, 02:15 PM',
+          completed: true,
+        },
+        {
+          id: 'cp_s3',
+          title: 'Out for Courier Delivery',
+          description: 'Assigned to Marcus Vance in EV Van CA-992-FL.',
+          timestamp: 'Today, 09:10 AM',
+          completed: true,
+          current: true,
+        },
+        {
+          id: 'cp_s4',
+          title: 'Delivered',
+          description: 'Delivery confirmation and customer sign-off.',
+          timestamp: 'Estimated Today, 11:30 AM',
+          completed: false,
+        },
+      ],
+    },
+    items: [
+      {
+        product: {
+          id: 'prod_1',
+          name: 'Ultra-Pure 100% Whey Protein Isolate (5 lb Tub)',
+          category: 'Supplements',
+          brand: 'FitLife Pro Nutrition',
+          price: 64.99,
+          imageUrl: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '5 lbs (2.27 kg)',
+          flavorOrColor: 'Vanilla Ice Cream',
+          inStock: true,
+          description: 'Cold-filtered micro-pure cross-flow whey isolate with 27g protein and 5.8g BCAAs.',
+          nutritionHighlight: '120 kcal • 27g Protein • 1g Carb • 0g Fat',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_2',
+          name: 'Micronized German Creatine Monohydrate (500g)',
+          category: 'Supplements',
+          brand: 'FitLife Pro Nutrition',
+          price: 29.99,
+          imageUrl: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '500 g (100 Servings)',
+          flavorOrColor: 'Unflavored',
+          inStock: true,
+          description: 'Creapure pharmaceutical grade 200 mesh micronized creatine.',
+          nutritionHighlight: '5g Pure Creatine Monohydrate per serving',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_fresh_atlantic_salmon',
+          name: 'Wild-Caught Atlantic Salmon Fillets (600g)',
+          category: 'Meat & Poultry',
+          brand: 'FitLife Farm Organics',
+          price: 15.99,
+          imageUrl: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '600 g (2 Fillets)',
+          inStock: true,
+          description: 'Wild Atlantic salmon fillets packed with EPA/DHA Omega-3s.',
+          nutritionHighlight: '208 kcal • 20.4g Protein • 13.4g Omega-3 Fats',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_groc_pasture_raised_eggs',
+          name: 'Pasture-Raised Organic Large Eggs (Carton of 12)',
+          category: 'Groceries',
+          brand: 'FitLife Farm Organics',
+          price: 5.99,
+          imageUrl: 'https://images.unsplash.com/photo-1516448620398-c5f44bf9f441?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '12 Eggs',
+          inStock: true,
+          description: 'Pasture-raised eggs with rich marigold yolks and choline.',
+          nutritionHighlight: '72 kcal • 6.3g Protein • High Vitamin D3',
+        },
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: 'ord_deliv_7714',
+    userId: DEMO_USER_ID,
+    date: '2026-09-03',
+    status: 'Delivered',
+    paymentMethod: 'Card',
+    totalAmount: 43.45,
+    shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+    deliveryLocation: {
+      address: '742 Evergreen Terrace, Suite 4B, Springfield',
+      lat: 37.7749,
+      lng: -122.4194,
+    },
+    tracking: {
+      orderId: 'ord_deliv_7714',
+      status: 'Delivered',
+      trackingNumber: 'FLT-FM-7714',
+      carrier: 'FitLife Fresh Logistics',
+      driverName: 'Sanjay Patel',
+      driverVehicle: 'Eco-Van 12',
+      currentCoordinates: { lat: 37.7749, lng: -122.4194 },
+      destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+      estimatedArrivalMin: 0,
+      lastUpdated: 'Delivered on Sep 03, 11:20 AM',
+      checkpoints: [
+        {
+          id: 'cp_d1',
+          title: 'Order Confirmed & Prepared',
+          description: 'Whole foods & nuts packed in vacuum seals.',
+          timestamp: 'Sep 03, 08:15 AM',
+          completed: true,
+        },
+        {
+          id: 'cp_d2',
+          title: 'Dispatched for Local Delivery',
+          description: 'Courier underway.',
+          timestamp: 'Sep 03, 09:40 AM',
+          completed: true,
+        },
+        {
+          id: 'cp_d3',
+          title: 'Delivered to Doorstep',
+          description: 'Placed securely in cooler box at front porch. Photo confirmation verified.',
+          timestamp: 'Sep 03, 11:20 AM',
+          completed: true,
+          current: true,
+        },
+      ],
+    },
+    items: [
+      {
+        product: {
+          id: 'prod_fresh_raw_almonds',
+          name: 'Raw California Supreme Almonds (500g)',
+          category: 'Dry fruits',
+          brand: 'FitLife Farm Organics',
+          price: 8.99,
+          imageUrl: 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '500 g Pouch',
+          inStock: true,
+          description: 'Supreme raw non-pasteurized almonds with 21g protein.',
+          nutritionHighlight: '579 kcal • 21.2g Protein • 12.5g Fiber',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_fresh_medjool_dates',
+          name: 'Organic Medjool Dates (500g Luxury Box)',
+          category: 'Dry fruits',
+          brand: 'FitLife Farm Organics',
+          price: 7.99,
+          imageUrl: 'https://images.unsplash.com/photo-1596704017254-9b121068fb31?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '500 g Box',
+          inStock: true,
+          description: 'Caramel-sweet soft Medjool dates with 696mg potassium.',
+          nutritionHighlight: '277 kcal • 75g Natural Energy Carbs',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_groc_greek_yogurt_zero',
+          name: 'Authentic Strained Greek Yogurt 0% Fat (907g)',
+          category: 'Groceries',
+          brand: 'FitLife Farm Organics',
+          price: 5.49,
+          imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '907 g Tub',
+          inStock: true,
+          description: 'Triple-strained Greek yogurt with 18g protein per serving.',
+          nutritionHighlight: '59 kcal • 10.2g Protein • 0% Fat',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_groc_greek_olive_oil',
+          name: 'Extra Virgin Cold-Pressed Greek Olive Oil (750ml)',
+          category: 'Groceries',
+          brand: 'FitLife Farm Organics',
+          price: 14.99,
+          imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '750 ml Glass Bottle',
+          inStock: true,
+          description: 'Single-estate Kalamata Koroneiki high-polyphenol olive oil.',
+          nutritionHighlight: '120 kcal • 14g Monounsaturated Fats',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_groc_sourdough_bread',
+          name: '100% Whole Wheat Artisan Sourdough Boule (700g)',
+          category: 'Groceries',
+          brand: 'Artisan Whole Bakery',
+          price: 5.49,
+          imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '700 g Loaf',
+          inStock: true,
+          description: '36-hour wild fermented whole wheat sourdough.',
+          nutritionHighlight: '220 kcal • 9g Protein • 5g Fiber',
+        },
+        quantity: 1,
+      },
+    ],
+  },
+  {
+    id: 'ord_deliv_6502',
+    userId: DEMO_USER_ID,
+    date: '2026-08-22',
+    status: 'Delivered',
+    paymentMethod: 'UPI',
+    totalAmount: 38.5,
+    shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
+    deliveryLocation: {
+      address: '742 Evergreen Terrace, Suite 4B, Springfield',
+      lat: 37.7749,
+      lng: -122.4194,
+    },
+    tracking: {
+      orderId: 'ord_deliv_6502',
+      status: 'Delivered',
+      trackingNumber: 'FLT-EX-6502',
+      carrier: 'FitLife Express',
+      driverName: 'James Wilson',
+      currentCoordinates: { lat: 37.7749, lng: -122.4194 },
+      destinationCoordinates: { lat: 37.7749, lng: -122.4194 },
+      estimatedArrivalMin: 0,
+      lastUpdated: 'Delivered Aug 24, 02:45 PM',
+    },
+    items: [
+      {
+        product: {
+          id: 'prod_straps_01',
+          name: 'Heavy-Duty Padded Weightlifting Straps (Pair)',
+          category: 'Gear & Equipment',
+          brand: 'FitLife Pro Gear',
+          price: 18.5,
+          imageUrl: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: 'Standard One-Size Pair',
+          flavorOrColor: 'Stealth Matte Black',
+          inStock: true,
+          description: 'Reinforced industrial cotton webbing with 5mm neoprene wrist padding.',
+          nutritionHighlight: 'Rated to 450 kg (1000 lbs) pull capacity',
+        },
+        quantity: 1,
+      },
+      {
+        product: {
+          id: 'prod_shaker_02',
+          name: 'FitLife Pro Insulated Stainless Steel Shaker (750ml)',
+          category: 'Accessories',
+          brand: 'FitLife Pro Gear',
+          price: 20.0,
+          imageUrl: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+          weightOrSize: '750 ml / 26 oz',
+          flavorOrColor: 'Gunmetal Titanium',
+          inStock: true,
+          description: 'Double-wall vacuum insulated kitchen-grade stainless shaker with silent mixing screen.',
+          nutritionHighlight: 'Keeps liquids chilled for 36 hours',
+        },
+        quantity: 1,
+      },
+    ],
+  },
+];
+
 class LocalDatabase {
   private db: LocalDatabaseSchema;
 
@@ -113,7 +561,17 @@ class LocalDatabase {
           storedPlans.length > 0 &&
           storedPlans.every((p: any) => (p.name || p.title) && (p.level || p.fitnessLevel || p.tier) && (p.weeklySchedule || p.exercises));
         parsed.workoutPlans = hasValidStructure ? storedPlans : COMPREHENSIVE_WORKOUT_PLANS;
-        parsed.products = parsed.products?.length ? parsed.products : COMPREHENSIVE_PRODUCTS;
+        
+        // Merge missing products (such as fresh market fruits, dry fruits, vegetables, meat)
+        const existingProdIds = new Set((parsed.products || []).map((p: any) => p.id));
+        const mergedProducts = [...(parsed.products || [])];
+        for (const p of COMPREHENSIVE_PRODUCTS) {
+          if (!existingProdIds.has(p.id)) {
+            mergedProducts.push(p);
+          }
+        }
+        parsed.products = mergedProducts.length ? mergedProducts : COMPREHENSIVE_PRODUCTS;
+
         parsed.achievements = parsed.achievements?.length ? parsed.achievements : INITIAL_ACHIEVEMENTS;
         parsed.users = parsed.users?.length ? parsed.users : INITIAL_USERS;
         parsed.profiles = parsed.profiles && Object.keys(parsed.profiles).length ? parsed.profiles : INITIAL_PROFILES;
@@ -125,7 +583,9 @@ class LocalDatabase {
         parsed.workoutSessions = parsed.workoutSessions || INITIAL_WORKOUT_SESSIONS;
         parsed.carts = parsed.carts || {};
         parsed.wishlists = parsed.wishlists || {};
-        parsed.orders = parsed.orders || [];
+        if (!parsed.orders || parsed.orders.length < 3) {
+          parsed.orders = [...INITIAL_SAMPLE_ORDERS];
+        }
         return parsed;
       }
     } catch (e) {
@@ -147,20 +607,7 @@ class LocalDatabase {
       progress: [...INITIAL_PROGRESS],
       achievements: [...INITIAL_ACHIEVEMENTS],
       products: [...COMPREHENSIVE_PRODUCTS],
-      orders: [
-        {
-          id: 'ord_1001',
-          userId: DEMO_USER_ID,
-          date: '2026-09-01',
-          items: [
-            { product: COMPREHENSIVE_PRODUCTS[0], quantity: 1 },
-            { product: COMPREHENSIVE_PRODUCTS[3] || COMPREHENSIVE_PRODUCTS[0], quantity: 1 },
-          ],
-          totalAmount: 89.98,
-          shippingAddress: '742 Evergreen Terrace, Suite 4B, Springfield',
-          status: 'Delivered',
-        },
-      ],
+      orders: [...INITIAL_SAMPLE_ORDERS],
       carts: {},
       wishlists: {},
     };

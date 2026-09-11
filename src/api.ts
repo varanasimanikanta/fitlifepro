@@ -243,7 +243,13 @@ export const api = {
       {},
       () => {
         const currentToken = getAuthToken();
-        const user = localDb.findUserById(currentToken) || localDb.findUserById(DEMO_USER_ID)!;
+        if (!currentToken) {
+          throw new Error('Not authenticated');
+        }
+        const user = localDb.findUserById(currentToken);
+        if (!user) {
+          throw new Error('User not found');
+        }
         const profile = localDb.getProfile(user.id);
         return { user, profile };
       }

@@ -1,4 +1,5 @@
 import { Product } from '../../src/types.ts';
+import { FRESH_MARKET_PRODUCTS } from '../../src/data/freshMarketProducts.ts';
 
 export const COMPREHENSIVE_PRODUCTS: Product[] = [
   // -------------------------------------------------------------
@@ -522,4 +523,5 @@ export const COMPREHENSIVE_PRODUCTS: Product[] = [
     isBestseller: false,
     isFeatured: false,
   },
+  ...FRESH_MARKET_PRODUCTS,
 ];

@@ -296,13 +296,13 @@ export const StoreView: React.FC<StoreViewProps> = ({ onOpenAuthModal = () => {}
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search supplements, shakers, apparel, peanut butter..."
+                placeholder="Search fruits, veggies, meat, almonds, supplements, gear..."
                 className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1 sm:pb-0">
-              {['All', 'Supplements', 'Nutrition', 'Accessories', 'Apparel'].map(cat => (
+              {['All', 'Fruits', 'Dry fruits', 'Vegetables', 'Meat & Poultry', 'Supplements', 'Nutrition', 'Accessories', 'Apparel'].map(cat => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}

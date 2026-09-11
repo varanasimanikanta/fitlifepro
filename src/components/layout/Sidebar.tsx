@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Dumbbell,
   Apple,
+  Carrot,
   UtensilsCrossed,
   CalendarDays,
   Droplets,
@@ -10,6 +11,8 @@ import {
   LineChart,
   Calculator,
   ShoppingBag,
+  Package,
+  User,
   Sparkles,
   SlidersHorizontal,
   X,
@@ -25,7 +28,7 @@ interface SidebarProps {
   isOpenMobile: boolean;
   onCloseMobile: () => void;
   onOpenOnboarding: () => void;
-  onOpenAuthModal?: () => void;
+  onOpenAuthModal?: (initialMode?: 'signin' | 'signup') => void;
   onOpenThemeModal?: () => void;
 }
 
@@ -35,7 +38,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpenMobile,
   onCloseMobile,
   onOpenOnboarding,
-  onOpenAuthModal = () => {},
+  onOpenAuthModal = (_mode?: 'signin' | 'signup') => {},
   onOpenThemeModal = () => {},
 }) => {
   const { logout, profile, user, isAuthenticated } = useAuth();
@@ -53,6 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       title: 'Metabolic & Nutrition',
       items: [
+        { id: 'fresh-market', label: 'Fresh Market & Grocery', icon: Carrot, badge: 'New' },
         { id: 'foods', label: 'Food Telemetry', icon: Apple, badge: 'Verified' },
         { id: 'meal-planner', label: 'Meal Architecture', icon: CalendarDays, badge: 'Daily' },
         { id: 'recipes', label: 'Performance Kitchen', icon: UtensilsCrossed, badge: null },
@@ -71,6 +75,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'ai', label: 'FitAI Sports Science', icon: Sparkles, badge: 'AI' },
         { id: 'store', label: 'Performance Store', icon: ShoppingBag, badge: 'Gear' },
+      ],
+    },
+    {
+      title: 'User Profile & Purchases',
+      items: [
+        { id: 'orders', label: 'My Orders', icon: Package, badge: 'Track' },
+        { id: 'profile', label: 'Athlete Profile', icon: User, badge: null },
       ],
     },
   ];
@@ -199,6 +210,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
               </div>
 
+              {/* Quick Log In & Sign In Switchers */}
+              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                <button
+                  onClick={() => onOpenAuthModal('signin')}
+                  title="Switch Athlete Account"
+                  className="flex items-center justify-center gap-1 py-1.5 px-2 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white transition-colors"
+                >
+                  <LogIn className="w-3 h-3 text-emerald-400" />
+                  <span className="hidden lg:inline">Log In</span>
+                </button>
+                <button
+                  onClick={() => onOpenAuthModal('signup')}
+                  title="Create New Profile"
+                  className="flex items-center justify-center gap-1 py-1.5 px-2 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white transition-colors"
+                >
+                  <User className="w-3 h-3 text-cyan-400" />
+                  <span className="hidden lg:inline">Sign In</span>
+                </button>
+              </div>
+
               {/* Sign Out Button */}
               <button
                 onClick={() => {
@@ -213,14 +244,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           ) : (
             /* Logged Out State */
-            <button
-              onClick={onOpenAuthModal}
-              title="Log In to FITLIFE PRO"
-              className="w-full flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-bold text-black bg-emerald-500 hover:bg-emerald-400 rounded-xl transition-all shadow-md shadow-emerald-500/20"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Athlete Log In</span>
-            </button>
+            <div className="space-y-1.5">
+              <button
+                onClick={() => onOpenAuthModal('signin')}
+                title="Log In to FITLIFE PRO"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-bold text-black bg-emerald-500 hover:bg-emerald-400 rounded-xl transition-all shadow-md shadow-emerald-500/20"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Log In</span>
+              </button>
+              <button
+                onClick={() => onOpenAuthModal('signup')}
+                title="Sign In / Register"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-bold text-neutral-200 hover:text-white bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-xl transition-all"
+              >
+                <User className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="hidden lg:inline">Sign In</span>
+              </button>
+            </div>
           )}
         </div>
       </aside>
@@ -314,27 +355,63 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {isAuthenticated && user ? (
-                <button
-                  onClick={() => {
-                    onCloseMobile();
-                    logout();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-xl transition-colors touch-manipulation"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => {
+                        onCloseMobile();
+                        onOpenAuthModal('signin');
+                      }}
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-emerald-400 bg-neutral-900 border border-neutral-800 rounded-xl transition-colors touch-manipulation"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Log In</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        onCloseMobile();
+                        onOpenAuthModal('signup');
+                      }}
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-cyan-400 bg-neutral-900 border border-neutral-800 rounded-xl transition-colors touch-manipulation"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      <span>Sign In</span>
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => {
+                      onCloseMobile();
+                      logout();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-xl transition-colors touch-manipulation"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               ) : (
-                <button
-                  onClick={() => {
-                    onCloseMobile();
-                    onOpenAuthModal();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold text-black bg-emerald-500 hover:bg-emerald-400 rounded-xl transition-all shadow-md shadow-emerald-500/20 touch-manipulation"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Athlete Log In / Register</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => {
+                      onCloseMobile();
+                      onOpenAuthModal('signin');
+                    }}
+                    className="flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold text-black bg-emerald-500 hover:bg-emerald-400 rounded-xl transition-all shadow-md shadow-emerald-500/20 touch-manipulation"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Log In</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onCloseMobile();
+                      onOpenAuthModal('signup');
+                    }}
+                    className="flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-xl transition-all touch-manipulation"
+                  >
+                    <User className="w-4 h-4 text-cyan-400" />
+                    <span>Sign In</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>
