@@ -107,7 +107,12 @@ class LocalDatabase {
         parsed.foods = parsed.foods?.length ? parsed.foods : COMPREHENSIVE_FOODS;
         parsed.recipes = parsed.recipes?.length ? parsed.recipes : COMPREHENSIVE_RECIPES;
         parsed.exercises = parsed.exercises?.length ? parsed.exercises : COMPREHENSIVE_EXERCISES;
-        parsed.workoutPlans = parsed.workoutPlans?.length ? parsed.workoutPlans : COMPREHENSIVE_WORKOUT_PLANS;
+        // Ensure workout plans always have valid name, level/tier, and schedules
+        const storedPlans = parsed.workoutPlans || [];
+        const hasValidStructure =
+          storedPlans.length > 0 &&
+          storedPlans.every((p: any) => (p.name || p.title) && (p.level || p.fitnessLevel || p.tier) && (p.weeklySchedule || p.exercises));
+        parsed.workoutPlans = hasValidStructure ? storedPlans : COMPREHENSIVE_WORKOUT_PLANS;
         parsed.products = parsed.products?.length ? parsed.products : COMPREHENSIVE_PRODUCTS;
         parsed.achievements = parsed.achievements?.length ? parsed.achievements : INITIAL_ACHIEVEMENTS;
         parsed.users = parsed.users?.length ? parsed.users : INITIAL_USERS;
@@ -476,7 +481,10 @@ class LocalDatabase {
   getWorkoutPlans(level?: string): WorkoutPlan[] {
     let plans = [...this.db.workoutPlans];
     if (level && level !== 'All') {
-      plans = plans.filter(p => p.fitnessLevel.toLowerCase() === level.toLowerCase());
+      plans = plans.filter(p => {
+        const planLvl = (p.level || p.fitnessLevel || p.tier || '').toLowerCase();
+        return planLvl === level.toLowerCase();
+      });
     }
     return plans;
   }

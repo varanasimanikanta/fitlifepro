@@ -21,6 +21,7 @@ import {
   ActivityLevel,
   DietPreference,
 } from '../src/types.ts';
+import { COMPREHENSIVE_WORKOUT_PLANS } from './seeds/workoutPlans.ts';
 
 const DB_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DB_DIR, 'fitlife_db.json');
@@ -1958,6 +1959,22 @@ class DatabaseService {
           }
         }
 
+        // Merge and enrich missing seed workout plans
+        if (!parsed.workoutPlans) parsed.workoutPlans = [];
+        const existingPlanIds = new Set(parsed.workoutPlans.map(p => p.id));
+        for (const plan of (COMPREHENSIVE_WORKOUT_PLANS || INITIAL_WORKOUT_PLANS)) {
+          if (!existingPlanIds.has(plan.id)) {
+            parsed.workoutPlans.push(plan);
+            updated = true;
+          } else {
+            const idx = parsed.workoutPlans.findIndex(p => p.id === plan.id);
+            if (idx !== -1 && (!parsed.workoutPlans[idx].weeklySchedule || !parsed.workoutPlans[idx].level)) {
+              parsed.workoutPlans[idx] = plan;
+              updated = true;
+            }
+          }
+        }
+
         if (updated) {
           fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
         }
@@ -2222,7 +2239,7 @@ class DatabaseService {
       foods: INITIAL_FOODS,
       recipes: INITIAL_RECIPES,
       exercises: INITIAL_EXERCISES,
-      workoutPlans: INITIAL_WORKOUT_PLANS,
+      workoutPlans: COMPREHENSIVE_WORKOUT_PLANS || INITIAL_WORKOUT_PLANS,
       workoutSessions: initialWorkoutSessions,
       mealLogs: initialMealLogs,
       waterLogs: initialWaterLogs,
@@ -2518,8 +2535,11 @@ class DatabaseService {
   }
 
   public getWorkoutPlans(level?: FitnessLevel) {
-    if (level) {
-      return this.data.workoutPlans.filter(p => p.level.toLowerCase() === level.toLowerCase());
+    if (level && (level as any) !== 'All') {
+      return this.data.workoutPlans.filter(p => {
+        const planLvl = (p.level || p.fitnessLevel || p.tier || '').toLowerCase();
+        return planLvl === (level as string).toLowerCase();
+      });
     }
     return this.data.workoutPlans;
   }

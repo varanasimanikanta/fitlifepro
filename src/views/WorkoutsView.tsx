@@ -40,6 +40,7 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
   const [selectedMuscle, setSelectedMuscle] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'plans' | 'exercises' | 'history'>('plans');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Modal State for Exercise Detail
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
@@ -72,17 +73,20 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
   }, [selectedLevel]);
 
   const loadData = async () => {
+    setIsLoading(true);
     try {
       const [exList, plans, hist] = await Promise.all([
         api.getExercises(),
-        api.getWorkoutPlans(selectedLevel),
+        api.getWorkoutPlans(selectedLevel === 'All' ? undefined : selectedLevel),
         api.getWorkoutSessions(),
       ]);
-      setExercises(exList);
-      setWorkoutPlans(plans);
-      setSessions(hist);
+      setExercises(exList || []);
+      setWorkoutPlans(plans || []);
+      setSessions(hist || []);
     } catch (err) {
       console.error('Error fetching workout data:', err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -115,15 +119,16 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
     // Initialize default sets for the plan
     const initial: any = {};
     const allPlanExercises =
-      plan.exercises ||
+      (plan.exercises && plan.exercises.length > 0 ? plan.exercises : null) ||
       plan.weeklySchedule?.find(d => !d.isRestDay && d.exercises?.length)?.exercises ||
       plan.weeklySchedule?.[0]?.exercises ||
       plan.weeklySchedule?.flatMap(d => d.exercises || []) ||
       [];
     allPlanExercises.forEach((item: any) => {
+      const exId = item.exerciseId || item.id || (typeof item === 'string' ? item : 'ex_default');
       const numSets = Number(item.sets) || 3;
       const numReps = typeof item.reps === 'string' ? Number(item.reps.split('-')[0]) || 10 : Number(item.reps) || 10;
-      initial[item.exerciseId] = Array.from({ length: numSets }, () => ({
+      initial[exId] = Array.from({ length: numSets }, () => ({
         weight: 60,
         reps: numReps,
         completed: false,
@@ -287,7 +292,7 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
       {/* Fitness Level Selector Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
         <span className="text-neutral-500 font-medium whitespace-nowrap">Tier:</span>
-        {['Beginner', 'Intermediate', 'Advanced', 'Professional'].map(lvl => (
+        {['All', 'Beginner', 'Intermediate', 'Advanced', 'Professional'].map(lvl => (
           <button
             key={lvl}
             onClick={() => setSelectedLevel(lvl)}
@@ -297,108 +302,142 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
                 : 'bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800'
             }`}
           >
-            {lvl} Tier
+            {lvl === 'All' ? 'All Tiers' : `${lvl} Tier`}
           </button>
         ))}
       </div>
 
       {/* ----------------- TAB 1: WORKOUT PLANS ----------------- */}
       {activeTab === 'plans' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {workoutPlans.map(plan => {
-            const planMuscles =
-              plan.targetMuscles ||
-              Array.from(
-                new Set(
-                  plan.weeklySchedule
-                    ?.flatMap(d => d.exercises?.map(e => e.targetMuscle))
-                    .filter(Boolean) || []
-                )
-              );
-            const planExercises =
-              plan.exercises ||
-              plan.weeklySchedule?.find(d => !d.isRestDay && d.exercises?.length)?.exercises ||
-              plan.weeklySchedule?.[0]?.exercises ||
-              plan.weeklySchedule?.flatMap(d => d.exercises || []) ||
-              [];
-            const duration = (plan as any).estimatedDurationMin || 50;
-            const calories = (plan as any).estimatedCalories || 420;
-            const category = (plan as any).category || plan.splitType?.split(' ')?.[0] || 'Strength';
-            const daysCount = (plan as any).daysPerWeek || plan.weeklySchedule?.filter(d => !d.isRestDay).length || 3;
+        isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-neutral-900/60 border border-neutral-800/60 rounded-2xl p-6 h-80 animate-pulse flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <div className="h-4 w-16 bg-neutral-800 rounded" />
+                    <div className="h-4 w-24 bg-neutral-800 rounded" />
+                  </div>
+                  <div className="h-6 w-3/4 bg-neutral-800 rounded" />
+                  <div className="h-3 w-full bg-neutral-800/60 rounded" />
+                  <div className="h-3 w-2/3 bg-neutral-800/60 rounded" />
+                </div>
+                <div className="h-10 w-full bg-neutral-800/50 rounded-xl" />
+              </div>
+            ))}
+          </div>
+        ) : workoutPlans.length === 0 ? (
+          <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-12 text-center">
+            <h3 className="text-lg font-bold text-white mb-2">No Workout Plans Found</h3>
+            <p className="text-neutral-400 text-xs max-w-md mx-auto">
+              There are currently no workout plans matching {selectedLevel === 'All' ? 'the active filter' : `${selectedLevel} Tier`}.
+            </p>
+            <button
+              onClick={() => setSelectedLevel('All')}
+              className="mt-5 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20"
+            >
+              Show All Workout Plans
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {workoutPlans.map(plan => {
+              const planMuscles =
+                plan.targetMuscles ||
+                Array.from(
+                  new Set(
+                    plan.weeklySchedule
+                      ?.flatMap(d => d.exercises?.map(e => e.targetMuscle))
+                      .filter(Boolean) || []
+                  )
+                );
+              const planExercises =
+                (plan.exercises && plan.exercises.length > 0 ? plan.exercises : null) ||
+                plan.weeklySchedule?.find(d => !d.isRestDay && d.exercises?.length)?.exercises ||
+                plan.weeklySchedule?.[0]?.exercises ||
+                plan.weeklySchedule?.flatMap(d => d.exercises || []) ||
+                [];
+              const duration = (plan as any).estimatedDurationMin || (plan as any).estimatedMinutesPerSession || 50;
+              const calories = (plan as any).estimatedCalories || (duration * 8);
+              const category = (plan as any).category || (plan as any).goal || plan.splitType?.split(' ')?.[0] || 'Strength';
+              const daysCount = (plan as any).daysPerWeek || plan.weeklySchedule?.filter(d => !d.isRestDay).length || 3;
 
-            return (
-              <div
-                key={plan.id}
-                className="bg-neutral-900/80 border border-neutral-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-neutral-700 transition-all group"
-              >
-                <div>
-                  <div className="flex items-start justify-between mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-800 text-emerald-400">
-                      {category}
-                    </span>
-                    <div className="flex items-center gap-2 text-xs text-neutral-400">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{duration}m</span>
-                      <span className="text-neutral-600">•</span>
-                      <Flame className="w-3.5 h-3.5 text-amber-400" />
-                      <span>~{calories} kcal</span>
+              return (
+                <div
+                  key={plan.id}
+                  className="bg-neutral-900/80 border border-neutral-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-neutral-700 transition-all group"
+                >
+                  <div>
+                    <div className="flex items-start justify-between mb-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-800 text-emerald-400">
+                        {category}
+                      </span>
+                      <div className="flex items-center gap-2 text-xs text-neutral-400">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{duration}m</span>
+                        <span className="text-neutral-600">•</span>
+                        <Flame className="w-3.5 h-3.5 text-amber-400" />
+                        <span>~{calories} kcal</span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors">
+                      {plan.name || plan.title}
+                    </h3>
+                    <p className="text-xs text-neutral-400 mt-1 line-clamp-2">{plan.description}</p>
+
+                    {/* Target muscles */}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {(planMuscles.length > 0 ? planMuscles : ['Full Body']).slice(0, 4).map(m => (
+                        <span key={m} className="text-[10px] px-2 py-0.5 rounded bg-neutral-950 text-neutral-300 border border-neutral-800">
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Exercise List preview */}
+                    <div className="mt-4 space-y-1.5 border-t border-neutral-800/80 pt-3">
+                      <span className="text-[10px] uppercase font-bold text-neutral-500 block">
+                        Routine ({planExercises.length} movements):
+                      </span>
+                      {planExercises.slice(0, 3).map((item: any, idx: number) => {
+                        const ex = exercises.find(e => e.id === item.exerciseId);
+                        return (
+                          <div key={idx} className="flex items-center justify-between text-xs text-neutral-300">
+                            <span className="truncate max-w-[180px]">
+                              {ex?.name || item.exerciseName || item.exerciseId?.replace('ex_', '').replace(/_/g, ' ')}
+                            </span>
+                            <span className="text-neutral-500 font-mono text-[11px] shrink-0">
+                              {item.sets} × {item.reps}
+                            </span>
+                          </div>
+                        );
+                      })}
+                      {planExercises.length > 3 && (
+                        <span className="text-[10px] text-neutral-500 block italic">
+                          + {planExercises.length - 3} more exercises
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors">
-                    {plan.name}
-                  </h3>
-                  <p className="text-xs text-neutral-400 mt-1 line-clamp-2">{plan.description}</p>
-
-                  {/* Target muscles */}
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {(planMuscles.length > 0 ? planMuscles : ['Full Body']).map(m => (
-                      <span key={m} className="text-[10px] px-2 py-0.5 rounded bg-neutral-950 text-neutral-300 border border-neutral-800">
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Exercise List preview */}
-                  <div className="mt-4 space-y-1.5 border-t border-neutral-800/80 pt-3">
-                    <span className="text-[10px] uppercase font-bold text-neutral-500 block">
-                      Routine ({planExercises.length} movements):
+                  <div className="mt-6 pt-4 border-t border-neutral-800 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-neutral-400">
+                      {daysCount} days / week
                     </span>
-                    {planExercises.slice(0, 3).map((item: any, idx: number) => {
-                      const ex = exercises.find(e => e.id === item.exerciseId);
-                      return (
-                        <div key={idx} className="flex items-center justify-between text-xs text-neutral-300">
-                          <span className="truncate">{ex?.name || item.exerciseName || item.exerciseId}</span>
-                          <span className="text-neutral-500 font-mono text-[11px]">
-                            {item.sets} × {item.reps}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    {planExercises.length > 3 && (
-                      <span className="text-[10px] text-neutral-500 block italic">
-                        + {planExercises.length - 3} more exercises
-                      </span>
-                    )}
+                    <button
+                      onClick={() => handleStartWorkout(plan)}
+                      className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-black" />
+                      <span>Start Live Session</span>
+                    </button>
                   </div>
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-neutral-800 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-neutral-400">
-                    {daysCount} days / week
-                  </span>
-                  <button
-                    onClick={() => handleStartWorkout(plan)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-black" />
-                    <span>Start Live Session</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )
       )}
 
       {/* ----------------- TAB 2: EXERCISE LIBRARY ----------------- */}

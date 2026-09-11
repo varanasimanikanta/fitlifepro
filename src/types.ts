@@ -208,9 +208,11 @@ export interface Exercise {
 }
 
 export interface WorkoutPlanDay {
+  dayNumber?: number;
   dayName: string;
   focus: string;
   isRestDay?: boolean;
+  exerciseIds?: string[];
   exercises: {
     exerciseId: string;
     exerciseName: string;
@@ -231,6 +233,7 @@ export interface WorkoutPlan {
   daysPerWeek?: number;
   totalWorkouts?: number;
   estimatedMinutesPerSession?: number;
+  estimatedDurationMin?: number;
   featuredImage?: string;
   name?: string;
   title?: string;
