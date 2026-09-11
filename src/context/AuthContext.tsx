@@ -1,7 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserProfile } from '../types.ts';
 import { api, getAuthToken, setAuthToken, clearAuthToken } from '../api.ts';
-import { authenticateFirebaseEmail, syncAuthenticatedUser } from '../services/firebase.ts';
+import {
+  getFirebaseSession,
+  registerFirebaseEmail,
+  signInFirebaseEmail,
+  signOutFirebase,
+} from '../services/firebase.ts';
 
 interface AuthContextType {
   user: User | null;
@@ -34,6 +39,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchCurrentUser = async () => {
     try {
       setIsLoading(true);
+      const firebaseSession = await getFirebaseSession();
+      if (firebaseSession) {
+        setAuthToken(firebaseSession.token);
+        setTokenState(firebaseSession.token);
+        setUser(firebaseSession.user);
+        setProfile(firebaseSession.profile);
+        return;
+      }
+
       const currentToken = getAuthToken();
       if (!currentToken) {
         // No session token -> user must sign in when opening the app
@@ -74,15 +88,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         payload = credentialsOrEmail;
       }
 
-      const res = await api.login(payload);
-      if (payload.email && payload.password) {
-        await authenticateFirebaseEmail(payload.email, payload.password);
-      }
+      const res = payload.email && payload.password
+        ? await signInFirebaseEmail(payload.email, payload.password)
+        : await api.login(payload);
       setAuthToken(res.token);
       setTokenState(res.token);
       setUser(res.user);
       setProfile(res.profile);
-      await syncAuthenticatedUser(res.user, res.profile);
     } finally {
       setIsLoading(false);
     }
@@ -116,7 +128,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTokenState(res.token);
       setUser(res.user);
       setProfile(res.profile);
-      await syncAuthenticatedUser(res.user, res.profile);
     } finally {
       setIsLoading(false);
     }
@@ -125,21 +136,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (data: any) => {
     setIsLoading(true);
     try {
-      const res = await api.register(data);
-      if (data.email && data.password) {
-        await authenticateFirebaseEmail(data.email, data.password);
-      }
+      const res = data.email && data.password
+        ? await registerFirebaseEmail(data)
+        : await api.register(data);
       setAuthToken(res.token);
       setTokenState(res.token);
       setUser(res.user);
       setProfile(res.profile);
-      await syncAuthenticatedUser(res.user, res.profile);
     } finally {
       setIsLoading(false);
     }
   };
 
   const logout = () => {
+    void signOutFirebase();
     clearAuthToken();
     setTokenState(null);
     setUser(null);
@@ -154,7 +164,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTokenState(res.token);
       setUser(res.user);
       setProfile(res.profile);
-      await syncAuthenticatedUser(res.user, res.profile);
     } finally {
       setIsLoading(false);
     }
