@@ -1,8 +1,8 @@
 import { getAnalytics, isSupported } from 'firebase/analytics';
+import { initializeApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   getAuth,
-  initializeApp,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
