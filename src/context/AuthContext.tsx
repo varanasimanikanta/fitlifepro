@@ -88,7 +88,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         payload = credentialsOrEmail;
       }
 
-      const res = payload.email && payload.password
+      const isDemoLogin =
+        payload.email?.trim().toLowerCase() === 'alex.runner@fitlifepro.com' &&
+        payload.password === 'Fitness2026!';
+      const res = payload.email && payload.password && !isDemoLogin
         ? await signInFirebaseEmail(payload.email, payload.password)
         : await api.login(payload);
       setAuthToken(res.token);
